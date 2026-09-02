@@ -1,0 +1,31 @@
+# Configuración de Netlify — sitio estático, sin proceso de build.
+
+[build]
+  publish = "."
+  command = ""
+
+# El panel interno no debe aparecer en Google.
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+
+# Las fotos cambian de nombre cuando cambian, así que se pueden cachear mucho.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+# El catálogo sí cambia con cada publicación: que siempre se revalide.
+[[headers]]
+  for = "/productos.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"

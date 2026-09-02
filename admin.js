@@ -1,0 +1,519 @@
+/* LogiParts — panel interno para cargar productos.
+   Todo ocurre en el navegador: no hay servidor ni base de datos.
+   El trabajo se guarda en el navegador (localStorage) hasta que se publica. */
+(function () {
+  'use strict';
+
+  var CLAVE = 'logiparts.catalogo.borrador';
+  var MAX_LADO = 1400;     // px — lado mayor de la foto publicada
+  var CALIDAD = 0.82;      // compresión JPEG
+
+  var BASE = window.CATALOGO || { productos: [], categorias: [], contacto: {} };
+
+  // nombreArchivo -> dataURL de las fotos aún no publicadas.
+  // Se declara ANTES de cargarBorrador(), porque esa función lo rellena.
+  var nuevasImagenes = {};
+
+  /* Estado de trabajo: borrador guardado o copia del catálogo publicado. */
+  var estado = cargarBorrador() || clonar(BASE);
+  estado.productos = estado.productos || [];
+  estado.categorias = estado.categorias || [];
+  estado.contacto = estado.contacto || {};
+
+  var editandoId = null;
+  var fotoActual = null;    // { dataUrl, nombreOriginal, ancho, alto, peso }
+
+  /* ================= utilidades ================= */
+  function clonar(o) { return JSON.parse(JSON.stringify(o)); }
+  function $(id) { return document.getElementById(id); }
+
+  function slug(txt) {
+    return String(txt || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'producto';
+  }
+
+  function lineas(txt) {
+    return String(txt || '').split('\n')
+      .map(function (l) { return l.replace(/^[\s•\-*]+/, '').trim(); })
+      .filter(Boolean);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function kb(bytes) { return Math.round(bytes / 1024) + ' KB'; }
+
+  /* ================= borrador ================= */
+  function guardarBorrador() {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify({
+        catalogo: estado,
+        imagenes: nuevasImagenes
+      }));
+    } catch (e) {
+      aviso('No se pudo guardar el borrador (memoria del navegador llena). ' +
+            'Publica los cambios que llevas para no perderlos.', true);
+    }
+  }
+
+  function cargarBorrador() {
+    try {
+      var raw = localStorage.getItem(CLAVE);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      nuevasImagenes = d.imagenes || {};
+      return d.catalogo;
+    } catch (e) { return null; }
+  }
+
+  /* ================= foto ================= */
+  var drop = $('drop');
+  var fileInput = $('fileInput');
+
+  function procesarArchivo(file) {
+    if (!file || !/^image\//.test(file.type)) {
+      aviso('Ese archivo no es una imagen.', true);
+      return;
+    }
+    var lector = new FileReader();
+    lector.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var ancho = img.width, alto = img.height;
+        var escala = Math.min(1, MAX_LADO / Math.max(ancho, alto));
+        var w = Math.round(ancho * escala), h = Math.round(alto * escala);
+
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);      // fondo blanco para PNG transparentes
+        ctx.drawImage(img, 0, 0, w, h);
+
+        var dataUrl = canvas.toDataURL('image/jpeg', CALIDAD);
+        fotoActual = {
+          dataUrl: dataUrl,
+          nombreOriginal: file.name,
+          ancho: w, alto: h,
+          peso: Math.round(dataUrl.length * 0.75)
+        };
+        pintarPreview();
+      };
+      img.onerror = function () { aviso('No se pudo leer la imagen.', true); };
+      img.src = ev.target.result;
+    };
+    lector.readAsDataURL(file);
+  }
+
+  function pintarPreview() {
+    var vacio = $('dropEmpty'), prev = $('dropPreview');
+    if (!fotoActual) {
+      vacio.hidden = false; prev.hidden = true;
+      $('btnQuitarFoto').hidden = true;
+      return;
+    }
+    vacio.hidden = true; prev.hidden = false;
+    $('previewImg').src = fotoActual.dataUrl;
+    $('previewMeta').innerHTML = fotoActual.esExistente
+      ? 'Foto actual: <b>' + esc(fotoActual.ruta) + '</b><br><small>Suelta otra imagen para reemplazarla</small>'
+      : fotoActual.ancho + '×' + fotoActual.alto + ' px · ' + kb(fotoActual.peso) +
+        '<br><small>optimizada automáticamente</small>';
+    $('btnQuitarFoto').hidden = false;
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function () {
+      if (this.files && this.files[0]) procesarArchivo(this.files[0]);
+      this.value = '';
+    });
+  }
+
+  if (drop) {
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) {
+        e.preventDefault(); drop.classList.add('is-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) {
+        e.preventDefault(); drop.classList.remove('is-over');
+      });
+    });
+    drop.addEventListener('drop', function (e) {
+      var dt = e.dataTransfer;
+      if (dt && dt.files && dt.files[0]) procesarArchivo(dt.files[0]);
+    });
+    // Pegar con Ctrl+V desde el portapapeles
+    document.addEventListener('paste', function (e) {
+      var items = (e.clipboardData || {}).items || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf('image') === 0) {
+          procesarArchivo(items[i].getAsFile());
+          break;
+        }
+      }
+    });
+  }
+
+  $('btnQuitarFoto').addEventListener('click', function () {
+    fotoActual = null;
+    pintarPreview();
+  });
+
+  /* ================= formulario ================= */
+  function aviso(texto, esError) {
+    var box = $('formMsg');
+    box.textContent = texto;
+    box.className = 'ad-msg' + (esError ? ' is-error' : ' is-ok');
+    box.hidden = false;
+    clearTimeout(aviso._t);
+    aviso._t = setTimeout(function () { box.hidden = true; }, 5000);
+  }
+
+  function limpiarFormulario() {
+    editandoId = null;
+    fotoActual = null;
+    ['fNombre', 'fMarca', 'fReferencia', 'fCategoria', 'fDescripcion',
+     'fCaracteristicas', 'fAplicaciones', 'fRefsAlternas'].forEach(function (id) {
+      $(id).value = '';
+    });
+    $('fDestacado').checked = false;
+    $('formTitulo').textContent = 'Nuevo producto';
+    $('btnGuardar').textContent = 'Agregar a la lista';
+    $('btnCancelar').hidden = true;
+    pintarPreview();
+  }
+
+  function cargarEnFormulario(p) {
+    editandoId = p.id;
+    $('fNombre').value = p.nombre || '';
+    $('fMarca').value = p.marca || '';
+    $('fReferencia').value = p.referencia || '';
+    $('fCategoria').value = p.categoria || '';
+    $('fDescripcion').value = p.descripcion || '';
+    $('fCaracteristicas').value = (p.caracteristicas || []).join('\n');
+    $('fAplicaciones').value = (p.aplicaciones || []).join('\n');
+    $('fRefsAlternas').value = (p.referenciasAlternas || []).join('\n');
+    $('fDestacado').checked = !!p.destacado;
+
+    fotoActual = p.imagen
+      ? { esExistente: true, ruta: p.imagen, dataUrl: nuevasImagenes[p.imagen] || p.imagen }
+      : null;
+
+    $('formTitulo').textContent = 'Editar producto';
+    $('btnGuardar').textContent = 'Guardar cambios';
+    $('btnCancelar').hidden = false;
+    pintarPreview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nombreImagen(base) {
+    var archivo = 'assets/' + base + '.jpg';
+    var n = 2;
+    while (estado.productos.some(function (p) {
+      return p.imagen === archivo && p.id !== editandoId;
+    })) {
+      archivo = 'assets/' + base + '-' + n + '.jpg';
+      n++;
+    }
+    return archivo;
+  }
+
+  $('btnGuardar').addEventListener('click', function () {
+    var nombre = $('fNombre').value.trim();
+    if (!nombre) { aviso('Escribe al menos el nombre del producto.', true); return; }
+    if (!fotoActual) { aviso('Falta la foto del producto.', true); return; }
+
+    var referencia = $('fReferencia').value.trim();
+    var base = slug(nombre + (referencia ? '-' + referencia : ''));
+    var id = editandoId || base;
+
+    // id único
+    if (!editandoId) {
+      var n = 2;
+      while (estado.productos.some(function (p) { return p.id === id; })) {
+        id = base + '-' + n; n++;
+      }
+    }
+
+    var ruta;
+    if (fotoActual.esExistente) {
+      ruta = fotoActual.ruta;
+    } else {
+      ruta = nombreImagen(base);
+      nuevasImagenes[ruta] = fotoActual.dataUrl;
+    }
+
+    var producto = {
+      id: id,
+      nombre: nombre,
+      marca: $('fMarca').value.trim(),
+      categoria: $('fCategoria').value.trim() || 'Otros',
+      referencia: referencia || 'Consultar referencia',
+      referenciasAlternas: lineas($('fRefsAlternas').value),
+      descripcion: $('fDescripcion').value.trim(),
+      caracteristicas: lineas($('fCaracteristicas').value),
+      aplicaciones: lineas($('fAplicaciones').value),
+      imagen: ruta,
+      imagenes: [],
+      destacado: $('fDestacado').checked
+    };
+
+    var idx = estado.productos.findIndex(function (p) { return p.id === id; });
+    if (idx >= 0) {
+      producto.imagenes = estado.productos[idx].imagenes || [];
+      estado.productos[idx] = producto;
+      aviso('Producto actualizado.');
+    } else {
+      estado.productos.unshift(producto);
+      aviso('Producto agregado. Recuerda publicar los cambios al terminar.');
+    }
+
+    if (producto.categoria && estado.categorias.indexOf(producto.categoria) === -1) {
+      estado.categorias.push(producto.categoria);
+    }
+
+    guardarBorrador();
+    limpiarFormulario();
+    pintarLista();
+    pintarSugerencias();
+  });
+
+  $('btnCancelar').addEventListener('click', limpiarFormulario);
+
+  /* ================= lista ================= */
+  function pintarLista() {
+    var cont = $('lista');
+    var q = ($('filtroLista').value || '').toLowerCase().trim();
+
+    var lista = estado.productos.filter(function (p) {
+      if (!q) return true;
+      return (p.nombre + ' ' + p.marca + ' ' + p.referencia + ' ' + p.categoria)
+        .toLowerCase().indexOf(q) !== -1;
+    });
+
+    $('contador').textContent = estado.productos.length;
+
+    if (!lista.length) {
+      cont.innerHTML = '<p class="ad-vacio">' +
+        (estado.productos.length ? 'Ningún producto coincide con el filtro.'
+                                 : 'Todavía no hay productos. Agrega el primero.') + '</p>';
+      return;
+    }
+
+    cont.innerHTML = lista.map(function (p, i) {
+      var src = nuevasImagenes[p.imagen] || p.imagen;
+      var pos = estado.productos.indexOf(p);
+      var esNuevo = !!nuevasImagenes[p.imagen];
+      return '<div class="ad-item" data-id="' + esc(p.id) + '">' +
+        '<img src="' + esc(src) + '" alt="">' +
+        '<div class="ad-item-txt">' +
+          '<b>' + esc(p.nombre) + '</b>' +
+          '<small>' + esc(p.categoria || '—') +
+            (p.marca ? ' · ' + esc(p.marca) : '') +
+            ' · Ref. ' + esc(p.referencia || '—') + '</small>' +
+          (esNuevo ? '<span class="ad-tag-nuevo">sin publicar</span>' : '') +
+          (p.destacado ? '<span class="ad-tag-dest">destacado</span>' : '') +
+        '</div>' +
+        '<div class="ad-item-acc">' +
+          '<button type="button" data-acc="subir" ' + (pos === 0 ? 'disabled' : '') + ' title="Subir">▲</button>' +
+          '<button type="button" data-acc="bajar" ' + (pos === estado.productos.length - 1 ? 'disabled' : '') + ' title="Bajar">▼</button>' +
+          '<button type="button" data-acc="editar" title="Editar">Editar</button>' +
+          '<button type="button" data-acc="borrar" title="Eliminar" class="ad-x">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  $('lista').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-acc]');
+    if (!btn) return;
+    var fila = btn.closest('.ad-item');
+    var id = fila.getAttribute('data-id');
+    var idx = estado.productos.findIndex(function (p) { return p.id === id; });
+    if (idx < 0) return;
+    var acc = btn.getAttribute('data-acc');
+
+    if (acc === 'editar') {
+      cargarEnFormulario(estado.productos[idx]);
+      return;
+    }
+    if (acc === 'borrar') {
+      if (!window.confirm('¿Eliminar "' + estado.productos[idx].nombre + '" del catálogo?')) return;
+      var quitado = estado.productos.splice(idx, 1)[0];
+      delete nuevasImagenes[quitado.imagen];
+      if (editandoId === id) limpiarFormulario();
+    }
+    if (acc === 'subir' && idx > 0) {
+      var a = estado.productos.splice(idx, 1)[0];
+      estado.productos.splice(idx - 1, 0, a);
+    }
+    if (acc === 'bajar' && idx < estado.productos.length - 1) {
+      var b = estado.productos.splice(idx, 1)[0];
+      estado.productos.splice(idx + 1, 0, b);
+    }
+    guardarBorrador();
+    pintarLista();
+  });
+
+  $('filtroLista').addEventListener('input', pintarLista);
+
+  /* ================= sugerencias ================= */
+  function pintarSugerencias() {
+    var marcas = [], cats = [];
+    estado.productos.forEach(function (p) {
+      if (p.marca && marcas.indexOf(p.marca) === -1) marcas.push(p.marca);
+      if (p.categoria && cats.indexOf(p.categoria) === -1) cats.push(p.categoria);
+    });
+    (estado.categorias || []).forEach(function (c) {
+      if (cats.indexOf(c) === -1) cats.push(c);
+    });
+    $('listaMarcas').innerHTML = marcas.sort().map(function (m) {
+      return '<option value="' + esc(m) + '">';
+    }).join('');
+    $('listaCategorias').innerHTML = cats.sort().map(function (c) {
+      return '<option value="' + esc(c) + '">';
+    }).join('');
+  }
+
+  /* ================= contacto ================= */
+  $('cWhatsapp').value = estado.contacto.whatsapp || '';
+  $('cEmail').value = estado.contacto.email || '';
+  ['cWhatsapp', 'cEmail'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var val = this.value.trim();
+      if (id === 'cWhatsapp') {
+        val = val.replace(/[^0-9]/g, '');
+        estado.contacto.whatsapp = val;
+        estado.contacto.telefono = val ? '+' + val : '';
+        this.value = val;
+      } else {
+        estado.contacto.email = val;
+      }
+      guardarBorrador();
+    });
+  });
+
+  /* ================= importar ================= */
+  $('importInput').addEventListener('change', function () {
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var lector = new FileReader();
+    lector.onload = function (ev) {
+      try {
+        var txt = String(ev.target.result);
+        var i = txt.indexOf('{'), j = txt.lastIndexOf('}');
+        var datos = JSON.parse(txt.slice(i, j + 1));
+        if (!datos.productos) throw new Error('sin productos');
+        estado = datos;
+        estado.categorias = estado.categorias || [];
+        estado.contacto = estado.contacto || {};
+        nuevasImagenes = {};
+        guardarBorrador();
+        limpiarFormulario();
+        pintarLista();
+        pintarSugerencias();
+        aviso('Catálogo restaurado: ' + estado.productos.length + ' productos.');
+      } catch (err) {
+        aviso('Ese archivo no tiene el formato esperado.', true);
+      }
+    };
+    lector.readAsText(file);
+    this.value = '';
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    if (!window.confirm('Se descartará todo lo que no hayas publicado y volverá al catálogo que está en línea. ¿Continuar?')) return;
+    localStorage.removeItem(CLAVE);
+    location.reload();
+  });
+
+  /* ================= publicar ================= */
+  function descargar(nombre, href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function archivoProductosJs() {
+    estado.actualizado = new Date().toISOString().slice(0, 10);
+    var cuerpo = JSON.stringify(estado, null, 2);
+    var txt = '/* LogiParts — catálogo de productos.\n' +
+      '   Este archivo lo genera automáticamente admin.html.\n' +
+      '   Puedes editarlo a mano, pero respeta la estructura. */\n' +
+      'window.CATALOGO = ' + cuerpo + ';\n';
+    return 'data:text/javascript;charset=utf-8,' + encodeURIComponent(txt);
+  }
+
+  var modalPub = $('modalPublicar');
+
+  $('btnPublicar').addEventListener('click', function () {
+    var pendientes = Object.keys(nuevasImagenes);
+    var filas = ['<div class="ad-dl-row">' +
+      '<span class="ad-dl-ico">📄</span>' +
+      '<div><b>productos.js</b><small>' + estado.productos.length +
+      ' productos · va en la carpeta principal</small></div>' +
+      '<button class="ad-btn ad-btn-ghost" data-dl="js">Descargar</button></div>'];
+
+    pendientes.forEach(function (ruta) {
+      filas.push('<div class="ad-dl-row">' +
+        '<img class="ad-dl-img" src="' + esc(nuevasImagenes[ruta]) + '" alt="">' +
+        '<div><b>' + esc(ruta.replace('assets/', '')) + '</b><small>va en la carpeta assets/</small></div>' +
+        '<button class="ad-btn ad-btn-ghost" data-dl="img" data-ruta="' + esc(ruta) + '">Descargar</button></div>');
+    });
+
+    if (!pendientes.length) {
+      filas.push('<p class="ad-dl-nota">No hay fotos nuevas por subir: ' +
+        'solo cambió la información de los productos.</p>');
+    }
+
+    $('listaDescargas').innerHTML = filas.join('');
+    modalPub.hidden = false;
+  });
+
+  modalPub.addEventListener('click', function (e) {
+    if (e.target.closest('[data-cerrar]')) { modalPub.hidden = true; return; }
+    var btn = e.target.closest('[data-dl]');
+    if (!btn) return;
+    if (btn.getAttribute('data-dl') === 'js') {
+      descargar('productos.js', archivoProductosJs());
+    } else {
+      var ruta = btn.getAttribute('data-ruta');
+      descargar(ruta.replace('assets/', ''), nuevasImagenes[ruta]);
+    }
+    btn.textContent = 'Descargado ✓';
+    btn.classList.add('is-done');
+  });
+
+  $('btnDescargarTodo').addEventListener('click', function () {
+    descargar('productos.js', archivoProductosJs());
+    Object.keys(nuevasImagenes).forEach(function (ruta, i) {
+      setTimeout(function () {
+        descargar(ruta.replace('assets/', ''), nuevasImagenes[ruta]);
+      }, 400 * (i + 1));
+    });
+    modalPub.querySelectorAll('[data-dl]').forEach(function (b) {
+      b.textContent = 'Descargado ✓';
+      b.classList.add('is-done');
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') modalPub.hidden = true;
+  });
+
+  /* ================= arranque ================= */
+  pintarLista();
+  pintarSugerencias();
+  pintarPreview();
+})();

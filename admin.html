@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel LogiParts — Cargar productos</title>
+  <link rel="icon" href="assets/logo-logiparts.jpeg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="ad-top">
+  <div class="ad-top-in">
+    <div class="ad-brand">
+      <img src="assets/logo-logiparts.jpeg" alt="LogiParts">
+      <div><b>Panel de productos</b><small>Uso interno — no compartir</small></div>
+    </div>
+    <div class="ad-top-actions">
+      <a class="ad-btn ad-btn-ghost" href="index.html" target="_blank" rel="noopener">Ver la web</a>
+      <button class="ad-btn ad-btn-primary" id="btnPublicar">Publicar cambios</button>
+    </div>
+  </div>
+</header>
+
+<div class="ad-wrap">
+
+  <!-- Paso a paso -->
+  <ol class="ad-steps">
+    <li><b>1</b> Llena el formulario y agrega el producto a la lista.</li>
+    <li><b>2</b> Repite con todos los productos que quieras.</li>
+    <li><b>3</b> Pulsa <em>Publicar cambios</em> y sube los archivos descargados al hosting.</li>
+  </ol>
+
+  <div class="ad-cols">
+
+    <!-- ================= FORMULARIO ================= -->
+    <section class="ad-card">
+      <h2 id="formTitulo">Nuevo producto</h2>
+
+      <label class="ad-drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="ad-drop-empty" id="dropEmpty">
+          <span class="ad-drop-icon">📷</span>
+          <b>Arrastra la foto aquí</b>
+          <small>o haz clic para elegirla · JPG o PNG · se optimiza sola</small>
+        </div>
+        <div class="ad-drop-preview" id="dropPreview" hidden>
+          <img id="previewImg" alt="Vista previa">
+          <div class="ad-drop-meta" id="previewMeta"></div>
+        </div>
+      </label>
+      <button type="button" class="ad-link-btn" id="btnQuitarFoto" hidden>Quitar foto</button>
+
+      <div class="ad-field">
+        <label for="fNombre">Nombre del producto <i>*</i></label>
+        <input id="fNombre" type="text" placeholder="Ej: Bomba de dirección hidráulica Volvo">
+      </div>
+
+      <div class="ad-row">
+        <div class="ad-field">
+          <label for="fMarca">Marca</label>
+          <input id="fMarca" type="text" list="listaMarcas" placeholder="Volvo, Bosch, Monroe…">
+          <datalist id="listaMarcas"></datalist>
+        </div>
+        <div class="ad-field">
+          <label for="fReferencia">Referencia</label>
+          <input id="fReferencia" type="text" placeholder="70397106">
+        </div>
+      </div>
+
+      <div class="ad-row">
+        <div class="ad-field">
+          <label for="fCategoria">Categoría</label>
+          <input id="fCategoria" type="text" list="listaCategorias" placeholder="Dirección">
+          <datalist id="listaCategorias"></datalist>
+        </div>
+        <div class="ad-field ad-field-check">
+          <label class="ad-check">
+            <input type="checkbox" id="fDestacado">
+            <span>Destacar en el catálogo</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="ad-field">
+        <label for="fDescripcion">Descripción corta</label>
+        <textarea id="fDescripcion" rows="3" placeholder="Una o dos frases sobre para qué sirve la pieza."></textarea>
+      </div>
+
+      <div class="ad-field">
+        <label for="fCaracteristicas">Características <small>una por línea</small></label>
+        <textarea id="fCaracteristicas" rows="4" placeholder="Recambio original Volvo&#10;Calidad OEM&#10;Garantía"></textarea>
+      </div>
+
+      <div class="ad-row">
+        <div class="ad-field">
+          <label for="fAplicaciones">Aplica a <small>una por línea</small></label>
+          <textarea id="fAplicaciones" rows="3" placeholder="Volvo FH12 1993-2005&#10;Volvo FM12 1998-2008"></textarea>
+        </div>
+        <div class="ad-field">
+          <label for="fRefsAlternas">Referencias alternas <small>una por línea</small></label>
+          <textarea id="fRefsAlternas" rows="3" placeholder="Equivalente Volvo 21582902"></textarea>
+        </div>
+      </div>
+
+      <div class="ad-form-actions">
+        <button class="ad-btn ad-btn-primary ad-btn-lg" id="btnGuardar">Agregar a la lista</button>
+        <button class="ad-btn ad-btn-ghost" id="btnCancelar" hidden>Cancelar edición</button>
+      </div>
+      <p class="ad-msg" id="formMsg" hidden></p>
+    </section>
+
+    <!-- ================= LISTA ================= -->
+    <section class="ad-card">
+      <div class="ad-list-head">
+        <h2>Productos en el catálogo <span class="ad-pill" id="contador">0</span></h2>
+        <input type="search" id="filtroLista" placeholder="Filtrar…" aria-label="Filtrar lista">
+      </div>
+      <div class="ad-list" id="lista"></div>
+
+      <details class="ad-adv">
+        <summary>Opciones avanzadas</summary>
+        <div class="ad-adv-in">
+          <p>Datos de contacto que usan los botones de WhatsApp y correo:</p>
+          <div class="ad-row">
+            <div class="ad-field">
+              <label for="cWhatsapp">WhatsApp <small>con código país, sin +</small></label>
+              <input id="cWhatsapp" type="text" placeholder="573188677740">
+            </div>
+            <div class="ad-field">
+              <label for="cEmail">Email</label>
+              <input id="cEmail" type="email" placeholder="logiparts@outlook.es">
+            </div>
+          </div>
+          <p>Restaurar el catálogo desde un archivo <code>productos.js</code> guardado:</p>
+          <input type="file" id="importInput" accept=".js,.json" class="ad-file">
+          <p class="ad-adv-danger">
+            <button class="ad-btn ad-btn-danger" id="btnReset">Descartar cambios sin publicar</button>
+          </p>
+        </div>
+      </details>
+    </section>
+  </div>
+</div>
+
+<!-- Ventana de publicación -->
+<div class="ad-modal" id="modalPublicar" hidden>
+  <div class="ad-modal-bg" data-cerrar></div>
+  <div class="ad-modal-panel" role="dialog" aria-modal="true" aria-labelledby="pubTitulo">
+    <button class="ad-modal-x" data-cerrar aria-label="Cerrar">✕</button>
+    <h2 id="pubTitulo">Publicar cambios</h2>
+    <p class="ad-modal-lead">Descarga estos archivos y súbelos a tu hosting <b>respetando las carpetas</b>.</p>
+    <div class="ad-dl" id="listaDescargas"></div>
+    <div class="ad-modal-foot">
+      <button class="ad-btn ad-btn-primary ad-btn-lg" id="btnDescargarTodo">Descargar todo</button>
+      <p class="ad-modal-help">
+        <b>productos.js</b> va en la carpeta principal (junto a <code>index.html</code>).<br>
+        Las <b>fotos</b> van dentro de la carpeta <code>assets/</code>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="productos.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

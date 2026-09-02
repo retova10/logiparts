@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogiParts | Repuestos para Trucks &amp; Buses en Colombia</title>
+  <meta name="description" content="LogiParts - repuestos para vehículos pesados europeos y servicio de taller en Cali, Colombia. Volvo, Mercedes-Benz, Scania y más. Tu flota siempre en marcha.">
+  <meta name="keywords" content="repuestos camiones Cali, repuestos vehículos pesados, repuestos Volvo, repuestos Mercedes Benz, repuestos Scania, taller camiones Cali, LogiParts">
+  <meta name="author" content="LogiParts Trucks &amp; Buses">
+  <meta property="og:title" content="LogiParts | Tu flota siempre en marcha">
+  <meta property="og:description" content="Repuestos para vehículos pesados europeos y servicio de taller en Cali.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo-logiparts.jpeg">
+  <meta name="theme-color" content="#075985">
+  <link rel="icon" href="assets/logo-logiparts.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"AutoPartsStore",
+    "name":"LogiParts Trucks & Buses",
+    "description":"Comercialización de repuestos para vehículos pesados de marcas europeas y servicio de taller en Cali, Colombia.",
+    "telephone":"+57 318 867 7740",
+    "email":"logiparts@outlook.es",
+    "slogan":"Tu flota siempre en marcha",
+    "areaServed":"Colombia",
+    "brand":[{"@type":"Brand","name":"Volvo"},{"@type":"Brand","name":"Mercedes-Benz"},{"@type":"Brand","name":"Scania"}]
+  }
+  </script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>REPUESTOS PARA VEHÍCULOS PESADOS</span>
+      <a href="tel:+573188677740">📞 318 867 7740</a>
+    </div>
+  </div>
+
+  <header class="header" id="inicio">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label="LogiParts inicio">
+        <img src="assets/logo-logiparts.jpeg" alt="LogiParts Trucks &amp; Buses">
+      </a>
+      <button class="menu-btn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <nav class="nav-links">
+        <a href="#productos">Catálogo</a>
+        <a href="#marcas">Marcas</a>
+        <a href="#taller">Taller</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#contacto" class="nav-cta">Cotizar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-grid container">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> TRUCKS &amp; BUSES</div>
+          <h1>Tu flota<br><strong>siempre en marcha.</strong></h1>
+          <p class="hero-text">Repuestos y soluciones para vehículos pesados de marcas europeas. Busca tu referencia, revisa las características y cotiza por WhatsApp en un solo clic.</p>
+          <form class="hero-search" role="search" aria-label="Buscar repuesto">
+            <input type="search" id="heroSearch" placeholder="Busca por referencia, marca o pieza…" autocomplete="off">
+            <button type="submit">Buscar</button>
+          </form>
+          <div class="hero-points">
+            <div><b>✓</b> <span id="heroCount">Catálogo</span> de línea pesada</div>
+            <div><b>✓</b> Taller en Cali</div>
+            <div><b>✓</b> Atención personalizada</div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="blue-orbit"></div>
+          <div class="hero-card">
+            <img src="assets/logo-logiparts.jpeg" alt="Logo de LogiParts">
+            <div class="hero-card-label">PARTS • SERVICE • SUPPORT</div>
+          </div>
+          <div class="floating-tag tag-one">VOLVO</div>
+          <div class="floating-tag tag-two">SCANIA</div>
+          <div class="floating-tag tag-three">MERCEDES-BENZ</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="container stats-grid">
+        <div><strong>VOLVO</strong><span>Repuestos y componentes</span></div>
+        <div><strong>SCANIA</strong><span>Soluciones para línea pesada</span></div>
+        <div><strong>MERCEDES-BENZ</strong><span>Componentes y servicio</span></div>
+        <div><strong>+ MARCAS</strong><span>Consulta disponibilidad</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="productos">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span></span> NUESTRO CATÁLOGO</div>
+            <h2>Soluciones para tu operación</h2>
+          </div>
+          <p>Haz clic en cualquier repuesto para ver sus características y cotizarlo al instante.</p>
+        </div>
+
+        <div class="catalog-tools">
+          <div class="catalog-search">
+            <input type="search" id="catalogSearch" placeholder="Buscar por nombre, referencia, marca o modelo…" autocomplete="off" aria-label="Buscar en el catálogo">
+          </div>
+          <div class="catalog-filters" id="catalogFilters" role="group" aria-label="Filtrar por categoría"></div>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+        <p class="catalog-empty" id="catalogEmpty" hidden>
+          No encontramos esa referencia en el catálogo publicado, pero igual la conseguimos.
+          <a href="#" data-quote-generic>Escríbenos por WhatsApp →</a>
+        </p>
+
+        <div class="catalog-note">¿Buscas una referencia específica? <a href="#contacto">Escríbenos y la buscamos para ti.</a></div>
+      </div>
+    </section>
+
+    <section class="brands-section" id="marcas">
+      <div class="container">
+        <div class="eyebrow light"><span></span> MARCAS QUE ATENDEMOS</div>
+        <h2>Especialistas en línea pesada europea</h2>
+        <p class="section-lead">Trabajamos con repuestos originales y de marcas aliadas para las principales marcas de vehículos pesados. La disponibilidad depende de referencia y aplicación.</p>
+        <div class="brand-grid">
+          <div class="brand-pill"><b>VOLVO</b><small>Trucks &amp; Buses</small></div>
+          <div class="brand-pill"><b>SCANIA</b><small>Trucks &amp; Buses</small></div>
+          <div class="brand-pill"><b>MERCEDES</b><small>Benz</small></div>
+          <div class="brand-pill"><b>DAF</b><small>Trucks</small></div>
+          <div class="brand-pill"><b>RENAULT</b><small>Trucks</small></div>
+          <div class="brand-pill"><b>Y MÁS</b><small>Consulta tu referencia</small></div>
+        </div>
+        <div class="allies">
+          <div class="allies-label">MARCAS ALIADAS</div>
+          <img src="assets/marcas-aliadas.jpeg" alt="Marcas aliadas: Dayco, DRB, Paxis, Monroe, Walker, Champion, Facet y MOOG" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section class="workshop" id="taller">
+      <div class="container workshop-grid">
+        <div class="workshop-copy">
+          <div class="eyebrow"><span></span> SERVICIO TÉCNICO</div>
+          <h2>También movemos tu operación desde nuestro taller en Cali.</h2>
+          <p>Además de comercializar repuestos, contamos con taller para apoyar las necesidades de mantenimiento y reparación de vehículos pesados.</p>
+          <ul>
+            <li><span>01</span> Diagnóstico y revisión técnica</li>
+            <li><span>02</span> Mantenimiento y reparación</li>
+            <li><span>03</span> Soporte para selección de repuestos</li>
+          </ul>
+          <a class="btn btn-primary" href="https://wa.me/573188677740?text=Hola%20LogiParts%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20taller%20en%20Cali." target="_blank" rel="noopener">Hablar con el taller →</a>
+        </div>
+        <div class="workshop-art">
+          <div class="garage-line"></div>
+          <div class="truck-silhouette">TRUCK<br><span>&amp; BUS</span></div>
+          <div class="workshop-badge">CALI<br><small>COLOMBIA</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="nosotros">
+      <div class="container about-grid">
+        <div class="about-logo"><img src="assets/logo-logiparts.jpeg" alt="LogiParts"></div>
+        <div>
+          <div class="eyebrow"><span></span> LOGIPARTS</div>
+          <h2>Repuestos que respaldan cada kilómetro.</h2>
+          <p>En LogiParts Trucks &amp; Buses buscamos ser un aliado confiable para propietarios de vehículos, talleres, empresas de transporte y flotas que necesitan mantener sus unidades operativas.</p>
+          <div class="values">
+            <div><strong>01</strong><span>Atención ágil</span></div>
+            <div><strong>02</strong><span>Orientación técnica</span></div>
+            <div><strong>03</strong><span>Enfoque en línea pesada</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contacto">
+      <div class="container contact-box">
+        <div>
+          <div class="eyebrow light"><span></span> CONTACTO</div>
+          <h2>¿Necesitas un repuesto?</h2>
+          <p>Envíanos la referencia, marca, modelo o una foto de la pieza. Te ayudamos a identificar la opción adecuada.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="contact-item" href="https://wa.me/573188677740?text=Hola%20LogiParts%2C%20quiero%20cotizar%20un%20repuesto." target="_blank" rel="noopener"><span>WHATSAPP</span><b>318 867 7740</b></a>
+          <a class="contact-item" href="mailto:logiparts@outlook.es"><span>EMAIL</span><b>logiparts@outlook.es</b></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div><img src="assets/logo-logiparts.jpeg" alt="LogiParts logo"><p>Tu flota siempre en marcha.</p></div>
+      <div><strong>Explora</strong><a href="#productos">Catálogo</a><a href="#marcas">Marcas</a><a href="#taller">Taller</a></div>
+      <div><strong>Contacto</strong><a href="tel:+573188677740">318 867 7740</a><a href="mailto:logiparts@outlook.es">logiparts@outlook.es</a><span>Cali, Colombia</span></div>
+    </div>
+    <div class="footer-bottom"><div class="container">© 2026 LogiParts Trucks &amp; Buses. Todos los derechos reservados.</div></div>
+  </footer>
+
+  <!-- Ficha de producto -->
+  <div class="modal" id="productModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close aria-label="Cerrar ficha">✕</button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <a class="whatsapp-float" href="https://wa.me/573188677740?text=Hola%20LogiParts%2C%20quiero%20cotizar%20un%20repuesto." target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15s-.77.96-.94 1.16c-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37s-1.04 1.01-1.04 2.47 1.06 2.86 1.21 3.06c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35M12.04 21.5h-.01a9.5 9.5 0 0 1-4.83-1.32l-.35-.2-3.59.94.96-3.5-.23-.36a9.44 9.44 0 0 1-1.45-5.05c0-5.23 4.27-9.49 9.51-9.49 2.54 0 4.92.99 6.71 2.78a9.42 9.42 0 0 1 2.78 6.71c0 5.24-4.27 9.5-9.5 9.5m8.08-17.58A11.36 11.36 0 0 0 12.04 .6C5.75.6.63 5.72.63 12.01c0 2.01.53 3.98 1.53 5.71L.53 23.4l5.82-1.53a11.36 11.36 0 0 0 5.69 1.45h.01c6.28 0 11.4-5.12 11.41-11.41 0-3.05-1.19-5.91-3.34-8.06"/></svg>
+  </a>
+
+  <script src="productos.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
