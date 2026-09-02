@@ -4,12 +4,25 @@
   publish = "."
   command = ""
 
-# El panel interno no debe aparecer en Google.
+# El panel y el login no deben aparecer en Google ni quedar cacheados.
 [[headers]]
   for = "/admin.html"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive"
     Cache-Control = "no-store"
+
+[[headers]]
+  for = "/login.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+
+# El código de la Edge Function no necesita servirse como archivo.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/index.html"
+  status = 404
+  force = true
 
 # Las fotos cambian de nombre cuando cambian, así que se pueden cachear mucho.
 [[headers]]

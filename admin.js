@@ -512,6 +512,25 @@
     if (e.key === 'Escape') modalPub.hidden = true;
   });
 
+  /* ================= sesión ================= */
+  /* El login lo hace la Edge Function de Netlify. En local (file:// o
+     localhost) no existe, así que el botón "Salir" no tiene sentido. */
+  var enLocal = location.protocol === 'file:' ||
+    /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+
+  if (!enLocal) {
+    document.body.classList.add('con-sesion');
+    $('btnSalir').addEventListener('click', function () {
+      var pendientes = Object.keys(nuevasImagenes).length;
+      if (pendientes && !window.confirm(
+          'Tienes ' + pendientes + ' foto(s) sin publicar. Se quedan guardadas en ' +
+          'este navegador y las verás al volver a entrar. ¿Cerrar sesión?')) return;
+      fetch('/api/logout', { method: 'POST' })
+        .catch(function () {})
+        .then(function () { location.href = '/login.html'; });
+    });
+  }
+
   /* ================= arranque ================= */
   pintarLista();
   pintarSugerencias();

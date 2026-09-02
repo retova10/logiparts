@@ -7,8 +7,9 @@ No necesita servidor, base de datos ni pagos mensuales de software.
 
 ## CÓMO SUBIR UN PRODUCTO NUEVO  (esto es lo que usarás a diario)
 
-1. Abre `admin.html` en el navegador (doble clic al archivo, o entra a
-   tusitio.com/admin.html si ya está publicado).
+1. Entra a  tusitio.netlify.app/admin.html
+   Te pedirá correo y contraseña (ver "ACCESO AL PANEL" abajo).
+   La sesión dura 12 horas; después vuelve a pedirla.
 2. Arrastra la foto del repuesto al recuadro. Se optimiza sola: la deja en
    1400 px y unos pocos KB, aunque venga de la cámara del celular.
    También puedes pegarla con Ctrl+V / Cmd+V.
@@ -28,10 +29,40 @@ Desde el mismo panel también puedes editar, reordenar (▲▼) o eliminar (✕)
 cualquier producto, y cambiar el número de WhatsApp o el correo en
 "Opciones avanzadas".
 
-IMPORTANTE: `admin.html` es de uso interno. No pongas su enlace en la web
-pública ni lo compartas. No tiene contraseña — quien tenga el archivo puede
-generar un catálogo, aunque NO puede publicar nada por sí solo (publicar
-siempre requiere subir los archivos al hosting).
+
+## ACCESO AL PANEL
+
+El panel está protegido con correo y contraseña. La verificación NO ocurre en
+el navegador sino en el servidor de Netlify (una "Edge Function"), así que
+nadie puede saltársela mirando el código de la página.
+
+Para configurarlo, una sola vez, en Netlify:
+
+  Site configuration → Environment variables → Add a variable
+
+Crea estas tres:
+
+  ADMIN_EMAIL      el correo que podrá entrar     ej: logiparts@outlook.es
+  ADMIN_PASSWORD   la contraseña que elijas       usa una larga y única
+  SESSION_SECRET   texto largo y aleatorio        sirve para firmar la sesión
+
+Para SESSION_SECRET puedes generar uno nuevo cuando quieras con este comando
+en la Terminal del Mac:
+
+  python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+
+Después de crear las variables hay que volver a desplegar el sitio
+(Deploys → Trigger deploy → Deploy site) para que tomen efecto.
+
+Notas:
+- Para cambiar la contraseña, edita ADMIN_PASSWORD y vuelve a desplegar.
+- Si cambias SESSION_SECRET, se cierran todas las sesiones abiertas. Es la
+  forma de "expulsar" a alguien de inmediato.
+- Si las variables no están configuradas, el panel responde 503 y NO se abre.
+  Nunca queda accesible por descuido.
+- En tu propio computador (abriendo el archivo o con un servidor local) no hay
+  login: la Edge Function solo existe en Netlify. Es lo esperado, porque ahí
+  ya tienes los archivos.
 
 
 ## ARCHIVOS
@@ -40,10 +71,14 @@ siempre requiere subir los archivos al hosting).
 - `productos.js`  — el catálogo (los 23 productos). Lo genera admin.html.
 - `script.js`     — buscador, filtros y ficha de producto.
 - `styles.css`    — diseño de la web.
-- `admin.html`    — panel interno para cargar productos.
+- `admin.html`    — panel interno para cargar productos (requiere login).
 - `admin.js`      — lógica del panel.
-- `admin.css`     — diseño del panel.
+- `admin.css`     — diseño del panel y del login.
+- `login.html`    — pantalla de acceso al panel.
 - `assets/`       — logo y fotos de los repuestos.
+- `netlify.toml`  — configuración de Netlify.
+- `netlify/edge-functions/auth.ts` — verifica correo y contraseña en el
+                    servidor. Es lo que protege el panel de verdad.
 
 El sitio funciona incluso abriendo `index.html` con doble clic, sin internet.
 

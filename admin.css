@@ -129,3 +129,25 @@ body{margin:0;background:#eef2f5;color:#12384e;font-family:Inter,-apple-system,A
 
 /* El atributo hidden siempre gana: varias clases usan display:flex */
 [hidden]{display:none!important}
+
+/* ---------- página de login ---------- */
+.login-body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(135deg,#092b3f 0%,#0e415c 55%,#0875a9 100%)}
+.login-card{background:#fff;border-radius:16px;padding:38px 34px 30px;width:min(400px,100%);
+  box-shadow:0 30px 70px rgba(7,29,43,.4);text-align:center}
+.login-logo{width:78px;height:78px;object-fit:contain;border-radius:12px;margin-bottom:14px}
+.login-card h1{font-size:20px;margin:0 0 4px;color:#092b3f}
+.login-sub{font-size:13px;color:#7d95a3;margin:0 0 22px}
+.login-card form{text-align:left}
+.login-pass{position:relative;display:flex}
+.login-pass input{padding-right:64px!important}
+.login-pass button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;
+  color:#0875a9;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:6px 8px}
+.login-pass button:hover{text-decoration:underline}
+.login-submit{width:100%;margin-top:22px}
+.login-pie{font-size:11.5px;color:#93a9b5;margin:22px 0 0;line-height:1.7;text-align:center}
+.login-card .ad-msg{text-align:center}
+
+/* ---------- botón de salir en el panel ---------- */
+.ad-salir{display:none}
+body.con-sesion .ad-salir{display:inline-flex}
