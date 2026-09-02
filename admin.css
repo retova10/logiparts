@@ -151,3 +151,25 @@ body{margin:0;background:#eef2f5;color:#12384e;font-family:Inter,-apple-system,A
 /* ---------- botón de salir en el panel ---------- */
 .ad-salir{display:none}
 body.con-sesion .ad-salir{display:inline-flex}
+
+/* ---------- ventana de publicación ---------- */
+.ad-pub-resumen{background:#f4f8fa;border:1px solid #dde7ec;border-radius:10px;padding:16px 18px;margin-bottom:4px}
+.ad-pub-resumen b{display:block;font-size:12px;color:#092b3f}
+.ad-pub-resumen span{font-size:13px;color:#7d95a3}
+.ad-pub-fotos{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.ad-pub-fotos img{width:44px;height:44px;object-fit:cover;border-radius:6px;background:#fff;border:1px solid #e3eaee}
+.ad-pub-fotos i{font-style:normal;font-size:12px;font-weight:800;color:#7d95a3}
+.ad-pub-btn{width:100%;margin-top:20px}
+.ad-pub-btn:disabled{opacity:.75;cursor:default}
+.ad-pub-estado{margin-top:16px;padding:13px 15px;border-radius:9px;font-size:13px;line-height:1.6;
+  background:#f4f8fa;border:1px solid #dde7ec;color:#4f6978}
+.ad-pub-estado b{color:#092b3f}
+.ad-pub-estado code{background:#e9eff3;border-radius:4px;padding:1px 6px;font-size:12px}
+.ad-pub-estado a{color:#0875a9;font-weight:700}
+.ad-pub-estado.is-ok{background:#e8f6ef;border-color:#b9e3d0;color:#12905c}
+.ad-pub-estado.is-ok b{color:#12905c}
+.ad-pub-estado.is-ok code{background:#d3efe1}
+.ad-pub-estado.is-error{background:#fdecea;border-color:#f2c4be;color:#c0392b}
+.ad-pub-estado.is-error b{color:#c0392b}
+.ad-pub .ad-link-btn{font-size:12px}
+.ad-pub .ad-link-btn:disabled{opacity:.5;cursor:default;text-decoration:none}

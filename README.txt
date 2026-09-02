@@ -18,12 +18,13 @@ No necesita servidor, base de datos ni pagos mensuales de software.
 4. Pulsa "Agregar a la lista".
 5. Repite con todos los productos que quieras. Puedes cerrar el navegador:
    el trabajo queda guardado y aparece igual cuando vuelvas a abrir.
-6. Cuando termines, pulsa "Publicar cambios" → "Descargar todo".
-   Te descarga:
-     - productos.js  → va en la carpeta principal, junto a index.html
-     - las fotos .jpg → van dentro de la carpeta assets/
-7. Sube esos archivos al repositorio de GitHub (ver "PUBLICAR" abajo).
-   Netlify detecta el cambio y actualiza la web sola en ~1 minuto.
+6. Cuando termines, pulsa "Publicar cambios" → "Publicar ahora".
+   Eso es todo: los cambios se guardan solos y la web se actualiza en
+   aproximadamente un minuto. No hay que descargar ni subir nada.
+
+Si algo falla al publicar, tu trabajo NO se pierde: queda guardado en el
+navegador y puedes reintentar. También existe el botón "Prefiero descargar
+los archivos" como respaldo (ver "PUBLICAR A MANO" abajo).
 
 Desde el mismo panel también puedes editar, reordenar (▲▼) o eliminar (✕)
 cualquier producto, y cambiar el número de WhatsApp o el correo en
@@ -45,6 +46,27 @@ Crea estas tres:
   ADMIN_EMAIL      el correo que podrá entrar     ej: logiparts@outlook.es
   ADMIN_PASSWORD   la contraseña que elijas       usa una larga y única
   SESSION_SECRET   texto largo y aleatorio        sirve para firmar la sesión
+  GITHUB_TOKEN     token de GitHub                permite publicar (ver abajo)
+
+Opcionales (solo si cambias de repositorio o de rama):
+  GITHUB_REPO      por defecto  retova10/logiparts
+  GITHUB_BRANCH    por defecto  main
+
+EL TOKEN DE GITHUB (GITHUB_TOKEN)
+
+Es lo que permite que el botón "Publicar ahora" guarde los cambios.
+Para crearlo:
+
+  1. github.com → tu foto → Settings
+  2. Developer settings → Personal access tokens → Fine-grained tokens
+  3. "Generate new token"
+     - Repository access: Only select repositories → logiparts
+     - Permissions → Repository permissions → Contents: Read and write
+  4. Copia el token (empieza por github_pat_) y pégalo en Netlify
+     como GITHUB_TOKEN.
+
+Si el token vence o lo borras, el panel avisa con un mensaje claro y podrás
+seguir publicando a mano con "Prefiero descargar los archivos".
 
 Para SESSION_SECRET puedes generar uno nuevo cuando quieras con este comando
 en la Terminal del Mac:
@@ -77,8 +99,9 @@ Notas:
 - `login.html`    — pantalla de acceso al panel.
 - `assets/`       — logo y fotos de los repuestos.
 - `netlify.toml`  — configuración de Netlify.
-- `netlify/edge-functions/auth.ts` — verifica correo y contraseña en el
-                    servidor. Es lo que protege el panel de verdad.
+- `netlify/edge-functions/panel.ts` — corre en el servidor de Netlify.
+                    Verifica correo y contraseña, y publica los cambios en
+                    GitHub. Es lo que protege el panel de verdad.
 
 El sitio funciona incluso abriendo `index.html` con doble clic, sin internet.
 
@@ -99,20 +122,34 @@ El sitio funciona incluso abriendo `index.html` con doble clic, sin internet.
   por WhatsApp con la foto de la pieza.
 
 
-## PUBLICAR (subir los archivos descargados, sin usar consola)
+## CÓMO FUNCIONA LA PUBLICACIÓN
 
-El sitio vive en GitHub y Netlify lo publica automáticamente cada vez que el
-repositorio cambia. Para subir lo que te descargó el panel:
+Al pulsar "Publicar ahora", el panel:
+
+1. Sube cada foto nueva al repositorio de GitHub, una por una.
+2. Crea UN SOLO commit con las fotos y el catálogo actualizado.
+3. Netlify ve ese commit y vuelve a publicar el sitio automáticamente.
+
+Todo pasa en el servidor de Netlify, con un token de GitHub que nunca llega
+al navegador. El panel solo puede escribir `productos.js` y archivos dentro de
+`assets/`: aunque alguien manipulara la petición, no puede tocar el código del
+sitio.
+
+Si otra persona publicó algo mientras trabajabas, la publicación se detiene y
+avisa en vez de pisar el trabajo del otro. Recarga la página y reintenta.
+
+
+## PUBLICAR A MANO (respaldo)
+
+Si el panel no puede publicar (por ejemplo, falta el token de GitHub), usa
+"Prefiero descargar los archivos" y súbelos tú:
 
 1. Entra a  https://github.com/retova10/logiparts
 2. Botón "Add file" → "Upload files".
 3. Arrastra el `productos.js` que descargaste.
    Las fotos .jpg arrástralas ENTRANDO PRIMERO a la carpeta `assets`
    (clic en `assets`, y ahí "Add file" → "Upload files").
-4. Abajo escribe un mensaje corto, por ejemplo "nuevo producto: bomba de agua",
-   y pulsa "Commit changes".
-5. Espera ~1 minuto. Netlify publica los cambios solo.
-   Puedes ver el avance en el panel de Netlify.
+4. Escribe un mensaje corto y pulsa "Commit changes".
 
 Si prefieres consola:
     git add -A && git commit -m "nuevos productos" && git push
