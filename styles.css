@@ -75,8 +75,32 @@ body.no-scroll{overflow:hidden}
 .btn-wa:hover{background:#12905c;transform:translateY(-2px)}
 .ficha-nota{font-size:11.5px;color:#8ba0ac;margin:16px 0 0;line-height:1.6}
 
-/* ===== Botón flotante WhatsApp ===== */
-.whatsapp-float svg{display:block}
+/* ===== Botón flotante WhatsApp =====
+   Va abajo a la IZQUIERDA a propósito: Netlify coloca su distintivo
+   "Powered by Netlify" abajo a la derecha y tapaba el botón. */
+.whatsapp-float{
+  left:22px;
+  right:auto;
+  bottom:22px;
+  width:auto;
+  height:56px;
+  padding:0 20px 0 16px;
+  gap:11px;
+  border-radius:28px;
+  font-size:13.5px;
+  font-weight:800;
+  box-shadow:0 12px 30px rgba(22,166,107,.32);
+  transition:transform .2s,background .2s,box-shadow .2s;
+  z-index:40;
+}
+.whatsapp-float svg{display:block;flex:0 0 auto}
+.whatsapp-float span{white-space:nowrap}
+.whatsapp-float:hover{
+  transform:translateY(-2px);
+  background:#12905c;
+  box-shadow:0 16px 36px rgba(22,166,107,.4);
+}
+.whatsapp-float:focus-visible{outline:3px solid #092b3f;outline-offset:3px}
 
 @media(max-width:900px){
   .ficha{grid-template-columns:1fr}
@@ -87,6 +111,8 @@ body.no-scroll{overflow:hidden}
   .modal-panel{border-radius:0;max-height:100vh;height:100%}
 }
 @media(max-width:700px){
+  .whatsapp-float{width:56px;padding:0;gap:0;justify-content:center}
+  .whatsapp-float span{display:none}
   .hero-search{margin:22px 0 18px}
   .hero-search button{flex:1}
   .catalog-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-overflow-scrolling:touch}
