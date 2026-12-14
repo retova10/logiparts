@@ -122,3 +122,5 @@ body.no-scroll{overflow:hidden}
 
 /* El atributo hidden siempre gana: varias clases usan display:flex */
 [hidden]{display:none!important}
+
+.nav-links a.nav-admin{border:1px solid #bdd0da;padding:10px 16px;border-radius:8px}.nav-links a.nav-admin:hover{border-color:#0875a9}

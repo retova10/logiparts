@@ -26,8 +26,8 @@
   /* ¿Estamos en Netlify o trabajando en el propio computador?
      En local no existe la Edge Function, así que no hay login ni publicación
      automática: ahí el panel ofrece descargar los archivos. */
-  var enLocal = location.protocol === 'file:' ||
-    /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  // Con el servidor local (netlify/dev-server.js) sí hay login y publicación; solo file:// no.
+  var enLocal = location.protocol === 'file:';
 
   /* ================= utilidades ================= */
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
